@@ -10,6 +10,7 @@ import {
   ordenarPorSequencia,
   ordenarProdutos,
   periodoAnterior,
+  semanaDe,
   porDia,
   porProduto,
   porSetor,
@@ -156,5 +157,20 @@ describe('janela do lembrete', () => {
   })
   it('aceita hora sem zero à esquerda', () => {
     expect(naJanela('9:05', 9 * 60 + 5)).toBe(true)
+  })
+})
+
+describe('semana de segunda a domingo', () => {
+  it('sábado 28/11/2026 → 23/11 a 29/11', () => {
+    expect(semanaDe('2026-11-28')).toEqual({ ini: '2026-11-23', fim: '2026-11-29' })
+  })
+  it('segunda-feira abre uma semana nova: 30/11 a 06/12', () => {
+    expect(semanaDe('2026-11-30')).toEqual({ ini: '2026-11-30', fim: '2026-12-06' })
+  })
+  it('domingo ainda pertence à semana que termina nele', () => {
+    expect(semanaDe('2026-11-29')).toEqual({ ini: '2026-11-23', fim: '2026-11-29' })
+  })
+  it('atravessa virada de mês e de ano', () => {
+    expect(semanaDe('2026-12-31')).toEqual({ ini: '2026-12-28', fim: '2027-01-03' })
   })
 })

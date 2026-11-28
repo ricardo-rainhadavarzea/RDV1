@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { buscarConfig, buscarLinhas } from './rupturaApi'
 import { exportarExcel } from './exportarExcelRuptura'
 import {
-  addDias,
   comparativo,
   formatData,
   formatDataCurta,
@@ -15,6 +14,7 @@ import {
   porSetor,
   porTurno,
   resumo,
+  semanaDe,
   totalGeral,
 } from './rupturaLib'
 
@@ -28,9 +28,10 @@ const BLOCOS = [
 ]
 
 export default function RelatoriosRuptura() {
-  const hoje = hojeRecife()
-  const [ini, setIni] = useState(addDias(hoje, -6))
-  const [fim, setFim] = useState(hoje)
+  // Abre na semana de segunda a domingo em que estamos (data de hoje no fuso de Recife).
+  const [semana] = useState(() => semanaDe(hojeRecife()))
+  const [ini, setIni] = useState(semana.ini)
+  const [fim, setFim] = useState(semana.fim)
   const [dados, setDados] = useState(null)
   const [bloco, setBloco] = useState('resumo')
   const [carregando, setCarregando] = useState(false)

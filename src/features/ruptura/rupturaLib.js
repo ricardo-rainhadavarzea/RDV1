@@ -73,6 +73,13 @@ export function addDias(iso, n) {
   return d.toISOString().slice(0, 10)
 }
 
+/** Semana de segunda a domingo que contém a data (aaaa-mm-dd). Ex.: 2026-11-28 → 23/11 a 29/11. */
+export function semanaDe(iso) {
+  const diaDaSemana = new Date(iso + 'T00:00:00Z').getUTCDay() // 0 = domingo
+  const ini = addDias(iso, -((diaDaSemana + 6) % 7)) // volta até a segunda
+  return { ini, fim: addDias(ini, 6) }
+}
+
 /** Quantidade de dias do intervalo, contando as duas pontas. */
 export function diasNoIntervalo(ini, fim) {
   const ms = new Date(fim + 'T00:00:00Z').getTime() - new Date(ini + 'T00:00:00Z').getTime()
