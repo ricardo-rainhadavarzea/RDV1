@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { buscarConfig, buscarLinhas } from './rupturaApi'
 import { exportarExcel } from './exportarExcelRuptura'
 import {
+  addDias,
   comparativo,
   formatData,
   formatDataCurta,
@@ -37,21 +38,21 @@ export default function RelatoriosRuptura() {
   const [carregando, setCarregando] = useState(false)
   const [erro, setErro] = useState(null)
 
-  async function gerar() {
+  async function gerar(de = ini, ate = fim) {
     setErro(null)
-    if (!ini || !fim || ini > fim) {
+    if (!de || !ate || de > ate) {
       setErro('Escolha um intervalo válido (data inicial até a data final).')
       return
     }
     setCarregando(true)
     try {
-      const ant = periodoAnterior(ini, fim)
+      const ant = periodoAnterior(de, ate)
       const [config, atual, anterior] = await Promise.all([
         buscarConfig(),
-        buscarLinhas(ini, fim),
+        buscarLinhas(de, ate),
         buscarLinhas(ant.ini, ant.fim),
       ])
-      setDados({ ini, fim, config, atual, anterior })
+      setDados({ ini: de, fim: ate, config, atual, anterior })
     } catch (e) {
       setErro(`Não consegui carregar os dados: ${e.message}`)
     } finally {
@@ -63,9 +64,31 @@ export default function RelatoriosRuptura() {
     gerar()
   }, [])
 
+  // Navegação por semana (de 7 em 7 dias) ou volta para a semana atual; já recarrega o relatório.
+  function irPara(novoIni, novoFim) {
+    setIni(novoIni)
+    setFim(novoFim)
+    gerar(novoIni, novoFim)
+  }
+  const semanaAnterior = () => irPara(addDias(ini, -7), addDias(fim, -7))
+  const semanaSeguinte = () => irPara(addDias(ini, 7), addDias(fim, 7))
+  const naSemanaAtual = ini === semana.ini && fim === semana.fim
+  const naoHaProximaSemana = fim >= semana.fim // não navega para semanas futuras
+
   return (
     <div className="card">
       <h3>Relatórios de ruptura</h3>
+      <div className="rup-semanas">
+        <button onClick={semanaAnterior} disabled={carregando}>
+          ◀ Semana anterior
+        </button>
+        <button onClick={() => irPara(semana.ini, semana.fim)} disabled={carregando || naSemanaAtual}>
+          Semana atual
+        </button>
+        <button onClick={semanaSeguinte} disabled={carregando || naoHaProximaSemana}>
+          Semana seguinte ▶
+        </button>
+      </div>
       <div className="rup-filtro">
         <label>
           De
@@ -75,7 +98,7 @@ export default function RelatoriosRuptura() {
           Até
           <input type="date" value={fim} min={ini} onChange={(e) => setFim(e.target.value)} />
         </label>
-        <button onClick={gerar} disabled={carregando}>
+        <button onClick={() => gerar()} disabled={carregando}>
           {carregando ? 'Carregando…' : 'Ver relatório'}
         </button>
         <button onClick={() => dados && exportarExcel(dados)} disabled={!dados || carregando}>

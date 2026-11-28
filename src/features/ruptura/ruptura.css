@@ -572,3 +572,18 @@ html {
 .rup-lembretes button {
   min-height: 44px;
 }
+
+/* Navegação por semana nos relatórios */
+.rup-semanas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+@media (max-width: 600px) {
+  .rup-semanas button {
+    flex: 1 1 100%;
+    min-height: 44px;
+  }
+}
